@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sellerviva — bağlantı tamamlanıyor</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f6f7f9; color: #111827;
+  }
+  @media (prefers-color-scheme: dark) { body { background: #0b0f17; color: #e5e7eb; } }
+  .kutu { max-width: 620px; width: 100%; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { margin: 0 0 12px; }
+  .ikincil { color: #6b7280; font-size: 13px; }
+  a.dugme {
+    display: inline-block; padding: 10px 16px; border-radius: 8px;
+    background: #2563eb; color: #fff; text-decoration: none; font-weight: 600;
+  }
+  code {
+    display: block; word-break: break-all; padding: 10px 12px; border-radius: 8px;
+    background: rgba(127,127,127,.14); font-size: 12px; margin: 10px 0;
+  }
+  .en { margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(127,127,127,.25); }
+</style>
+</head>
+<body>
+<div class="kutu">
+  <h1>Bağlantı tamamlanıyor…</h1>
+  <p>eBay onayın alındı. Seni Sellerviva paneline geri gönderiyoruz.</p>
+
+  <p id="elle" hidden>
+    Otomatik geçiş olmadıysa aşağıdaki düğmeye bas:<br><br>
+    <a class="dugme" id="link" href="#">Sellerviva'ya dön</a>
+  </p>
+
+  <p class="ikincil">
+    Sayfa açılmazsa (uygulama kapalı olabilir): aşağıdaki adresi kopyala, Sellerviva'da
+    <strong>Mağaza Ayarları &rsaquo; Bağlantı</strong> bölümündeki
+    <strong>&laquo;Bağlantı yarıda mı kaldı? Buradan kurtar&raquo;</strong> alanına yapıştır.
+  </p>
+  <code id="adres"></code>
+
+  <div class="en ikincil">
+    <strong>EN</strong> — Finishing your connection. If nothing happens, use the button above, or copy
+    the address and paste it into <em>Store Settings &rsaquo; Connection &rsaquo; “Connection stuck
+    halfway? Recover it here”</em> in Sellerviva.
+  </div>
+</div>
+
+<script>
+/*
+  Sellerviva OAuth köprüsü.
+
+  NEDEN VAR: eBay, onaydan sonra tarayıcıyı SABİT ve HTTPS bir adrese döndürür; o adres geliştirme
+  makinesindeki http://localhost olamaz. Bu sayfa o sabit adres olur ve tarayıcıyı — sorgu dizesini
+  (code + state) OLDUĞU GİBİ koruyarak — yerel API'ye taşır.
+
+  GÜVENLİK: hedef SABİT KODLANMIŞTIR. Adresten hedef okunmaz, yönlendirme yalnız localhost'a yapılır
+  — bu sayfa bir "açık yönlendirici" (open redirect) DEĞİLDİR. Sayfa hiçbir yere veri göndermez,
+  çerez yazmaz, betik yüklemez.
+*/
+(function () {
+  var HEDEF = "http://localhost:3001/ebay/callback";
+  var sorgu = window.location.search || "";
+  var adres = HEDEF + sorgu;
+
+  document.getElementById("adres").textContent = adres;
+  var link = document.getElementById("link");
+  link.href = adres;
+  document.getElementById("elle").hidden = false;
+
+  // Sorgu yoksa (sayfaya elle girilmiş) yönlendirme YAPILMAZ — anlamsız bir localhost hatası olurdu.
+  if (sorgu.length > 1) {
+    // replace: köprü geçmişte kalmaz, geri tuşu kullanıcıyı buraya geri düşürmez.
+    // Yönlendirme başarısız olsa bile code+state adres çubuğunda durmaya devam eder.
+    window.location.replace(adres);
+  }
+})();
+</script>
+</body>
+</html>
